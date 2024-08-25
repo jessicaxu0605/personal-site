@@ -12,7 +12,7 @@ type TSpriteState = {
     isMoving: boolean;
 }
 type TCharacterProps = {
-    maxX: number | undefined
+    maxX: number
 }
 //
 // const Character1 = ({maxX}:TCharacterProps) => {
@@ -37,12 +37,10 @@ type TCharacterProps = {
 export default Character;
 
 function Character ({maxX}:TCharacterProps) {
-    const { toNextSlide, toPrevSlide, transitionDurationMs, setMovementProgress} = useContext(controlContext)
+    const {  duration, setMovementProgress, movementState, transitionState, transitioning} = useContext(controlContext)
 
     // for movement
-    const v = 200 //speed in px/s
     const buffer = 10
-    const [duration, setDuration] = useState<number>(0)
     const [transform, setTransform] = useState(`translateX(${buffer}px)`)
     const moveableRef = useRef(null);
 
@@ -56,104 +54,56 @@ function Character ({maxX}:TCharacterProps) {
 
         const transform = getComputedStyle(moveableRef.current).transform;
         const curX = transform.match(/matrix\((.+)\)/)?.[1]?.split(', ')[4] as string;
-        // console.log('Current translateX:', curX);
         return curX
     }
 
     const moveAnimation = useSpring({
         transform: transform,
-        config: { duration: duration, easing: easings.easeOutQuad},
+        config: { duration: duration},
     });
 
+    useEffect(() => {
+        if(movementState==='right') {
+            setSpriteState({direction: "right", isMoving: true});
+            setTransform(`translateX(${maxX}px)`);
+        } else if (movementState==='left') {
+            setTransform(`translateX(0px)`);
+            setSpriteState({direction: "left", isMoving: true});
+        } else {
+            const curX = getCurX()
+            setSpriteState({direction: "forward", isMoving: false})
+            setTransform(`translateX(${curX}px)`);
+            // setMovementProgress(parseFloat(curX) / maxX)
+        }
+    }, [movementState]);
 
+    useEffect(() => {
+        if(transitionState==='next') {
+            setSpriteState(spriteState => {
+                spriteState.isMoving = false
+                return spriteState
+            })
+            setTransform(`translateX(${buffer}px)`)
+            setMovementProgress(buffer/maxX)
+        } else if(transitionState==='prev') {
+            setSpriteState(spriteState => {
+                spriteState.isMoving = false
+                return spriteState
+            })
+            setTransform(`translateX(${maxX - buffer}px)`)
+            setMovementProgress((maxX - buffer)/maxX)
+        }
+    }, [transitionState])
 
     useEffect(()=>{
-        if (maxX===undefined) return
-
-        const handleChangeCurX = (setInterval(()=>{
+        if (!maxX) return
+        const handleMovementProgress = setInterval(()=>{
             const curX = getCurX()
-            if (!curX) return
-
-            setMovementProgress(parseFloat(curX)/maxX)
-            if (parseFloat(curX) === 0.) {
-                window.removeEventListener('keydown', handleKeyDown);
-                window.removeEventListener('keyup', handleKeyUp);
-                setSpriteState(spriteState => {
-                    spriteState.isMoving = false
-                    return spriteState
-                })
-                toPrevSlide()
-                setTransform(`translateX(${maxX - buffer}px)`)
-                setDuration(transitionDurationMs)
-                setTimeout(() => {
-                    window.addEventListener('keydown', handleKeyDown);
-                    window.addEventListener('keyup', handleKeyUp);
-                }, transitionDurationMs)
-
-            } else if (parseFloat(curX) === maxX) {
-                window.removeEventListener('keydown', handleKeyDown);
-                window.removeEventListener('keyup', handleKeyUp);
-                setSpriteState(spriteState => {
-                    spriteState.isMoving = false
-                    return spriteState
-                })
-                toNextSlide()
-                setTransform(`translateX(${buffer}px)`)
-                setDuration(transitionDurationMs)
-                setTimeout(() => {
-                    window.addEventListener('keydown', handleKeyDown);
-                    window.addEventListener('keyup', handleKeyUp);
-                }, transitionDurationMs)
-            }
-        }, 100))
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            const curX = getCurX()
-            if (!curX) return
-
-            switch (event.key.toLowerCase()) {
-                case "arrowright":
-                case "d":
-                    event.preventDefault();
-                    setDuration((maxX - curX) / v * 1000)
-                    setSpriteState({direction: "right", isMoving: true});
-                    setTransform(`translateX(${maxX}px)`);
-                    break;
-                case "arrowleft":
-                case "a":
-                    event.preventDefault();
-                    setDuration((curX) / v * 1000)
-                    setTransform(`translateX(0px)`);
-                    setSpriteState({direction: "left", isMoving: true});
-                    break;
-                default:
-                    break;
-            }
-        };
-        const handleKeyUp = (event: KeyboardEvent) => {
-            let curX = getCurX()
-            if (!curX) return
-
-            switch (event.key.toLowerCase()) {
-                case "arrowright":
-                case "d":
-                case "arrowleft":
-                case "a":
-                    setSpriteState({direction: "forward", isMoving: false})
-                    setTransform(`translateX(${curX}px)`);
-                    break;
-                default:
-                    break;
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        window.addEventListener('keyup', handleKeyUp);
+            setMovementProgress(parseFloat(curX) / maxX)
+        },100)
 
         return () => {
-            clearInterval(handleChangeCurX);
-            window.removeEventListener('keydown', handleKeyDown);
-            window.removeEventListener('keyup', handleKeyUp);
+            clearInterval(handleMovementProgress);
         }
     },[maxX])
 

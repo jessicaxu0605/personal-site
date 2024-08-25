@@ -3,8 +3,12 @@ import {useContext, useEffect, useState} from "react";
 import {controlContext} from "../ControlContext.tsx";
 
 
-export type TSlideProps = {
+export type TWidthProp = {
     width: number | null;
+}
+
+export type TSlideNumProp = {
+    slideNum: number;
 }
 
 type TSlideCarouselProps = {

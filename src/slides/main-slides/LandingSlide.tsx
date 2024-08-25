@@ -2,8 +2,9 @@ import {FaCaretDown, FaCaretLeft, FaCaretRight, FaCaretUp} from "react-icons/fa6
 import {animated, useSpring, useSprings} from "@react-spring/web";
 import {PropsWithChildren, useEffect, useState} from "react";
 import {colorScheme} from "../../theme/colorScheme.js.ts";
-import {SlideContainer} from "./MainSlides.tsx";
+import SlideContainer from "./SlideContainer.tsx";
 import {CloudBackground} from "../BackgroundSlides.tsx";
+import {TSlideNumProp} from "../SlidesCarousel.tsx";
 
 
 function Key({children}: PropsWithChildren) {
@@ -91,7 +92,8 @@ const Arrows = () => (
     </div>
 )
 
-export default function LandingSlide() {
+
+export default function LandingSlide({slideNum}: TSlideNumProp) {
     const [width, setWidth] = useState<null | number>(100);
 
     useEffect(() => {
@@ -141,7 +143,7 @@ export default function LandingSlide() {
 
 
     return (
-        <SlideContainer width={width}>
+        <SlideContainer width={width} slideNum={slideNum}>
             <>
                 <div className='absolute w-full h-full'><CloudBackground width={width}/></div>
                 <div>

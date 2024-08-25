@@ -2,10 +2,10 @@ import cloud2 from "../assets/cloud2.svg";
 import cloud1 from "../assets/cloud1.svg";
 import cloud4 from "../assets/cloud4.svg";
 import cloud5 from "../assets/cloud5.svg";
-import SlidesCarousel, {TSlideProps} from "./SlidesCarousel.tsx";
+import SlidesCarousel, {TWidthProp} from "./SlidesCarousel.tsx";
 import {useEffect, useState} from "react";
 
-export function CloudBackground({width}:TSlideProps) {
+export function CloudBackground({width}:TWidthProp) {
 
     return(
         <>
@@ -40,7 +40,7 @@ export function CloudBackground({width}:TSlideProps) {
     )
 }
 
-export default function BackgroundSlides({width}: TSlideProps) {
+export default function BackgroundSlides({width}: TWidthProp) {
     const slides = [
         <CloudBackground width={width}/>,
         <CloudBackground width={width}/>,

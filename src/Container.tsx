@@ -26,8 +26,7 @@ const Container = () => {
                 ref={containerRef}
                 className="relative w-full h-full" //flex justify-center items-center
             >
-
-                <Character maxX={containerWidth ? containerWidth - spriteWidth : undefined}/>
+                {containerWidth && <Character maxX={containerWidth - spriteWidth}/>}
             </div>
             <div className="fixed bottom-0 h-16 w-full" style={{backgroundColor: colorScheme.ground}}/>
         </div>
