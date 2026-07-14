@@ -1,141 +1,127 @@
 import {useContext, useEffect, useRef, useState} from "react";
 import {controlContext} from "../../ControlContext.tsx";
-import {useSpring, animated, easings} from '@react-spring/web';
+import {useSpring, animated} from '@react-spring/web';
 
 type TSlideContainerProps = {
-    from: 'left' | 'right'
     children: JSX.Element;
     width: number | string | null;
     slideNum: number;
 }
 
 type TMoveableProps = {
-    from: 'left' | 'right'
     children: JSX.Element;
     maxTranslate: number;
     slideNum: number;
 }
 
-export default function SlideContainer({ children, width, slideNum, from }: TSlideContainerProps) {
+export default function SlideContainer({ children, width, slideNum }: TSlideContainerProps) {
     const [maxTranslate, setMaxTranslate] = useState<number|null>(null)
+    const {setTotalDuration} = useContext(controlContext)
 
     const slideRef = useRef<HTMLDivElement>(null)
-
-
 
 
     useEffect(() => {
         function setWidth() {
             if (slideRef.current) {
                 setMaxTranslate(slideRef.current.offsetWidth - window.innerWidth)
+                // console.log(width)
+                // console.log(slideRef.current.offsetWidth)
+                // console.log(window.innerWidth)
+                // console.log(slideRef.current.offsetWidth / window.innerWidth)
+                setTotalDuration((slideRef.current.offsetWidth / window.innerWidth) * 3000)
             }
         }
         setWidth();
         // setTransform(`translateX(-${maxTranslate}px)`);
         window.addEventListener('resize', setWidth);
-
         return () => window.removeEventListener('resize', setWidth);
     }, []);
 
-
-
-    // useEffect(() => {
-    //     if (!maxTranslate) return
-    //     setTransform(`translateX(${- movementProgress * maxTranslate}px)`)
-    // }, [maxTranslate, movementProgress]);
-
-
-
-
-
-    // useEffect(() => {
-    //     if (!slideWidthPx) return;
-    //     if (transitioning) return
-    //     setTranslateX((slideWidthPx - window.innerWidth) * movementProgress);
-    // }, [slideWidthPx, movementProgress, transitioning]);
-
-
-
-    // useEffect(() => {
-    //     if(transitionState==='prev' && slideNum===curSlide){
-    //         setTranslateX((slideWidthPx - window.innerWidth))
-    //     }
-    // },[slideWidthPx, transitionState])
+    useEffect(()=>{
+    },[maxTranslate]);
 
     return (
         <div
             ref={slideRef}
             style={{
-                width: width ? width : '100%',
-                // transform: slideWidthPx && slideWidthPx > window.innerWidth ? `translateX(-${translateX}px)` : ''
+                minWidth: width ? width : '100%',
             }}
-            className='h-full flex flex-row justify-center pt-32 pb-64'>
-            {maxTranslate && <Moveable children={children} maxTranslate={maxTranslate} slideNum={slideNum} from={from} />}
+            className='h-full flex flex-row justify-center'
+        >
+            {maxTranslate!=null && <Moveable children={children} maxTranslate={maxTranslate} slideNum={slideNum} />}
         </div>
 
     );
 }
 
-function Moveable({children, maxTranslate, slideNum, from}:TMoveableProps) {
-    const {  duration, movementState, movementProgress, transitionState, transitioning, curSlide} = useContext(controlContext)
+function Moveable({children, maxTranslate, slideNum}:TMoveableProps) {
+    const {duration, movementState, transitionState, curSlide} = useContext(controlContext)
 
-    const [toTransform, setToTransform] = useState(null)
-    const [fromTransform, setFromTransform] = useState(null)
     const [transform, setTransform] = useState(`translateX(${0}px)`)
+    const [paused, setPaused] = useState<boolean>(false)
+    const [localDuration, setLocalDuration] = useState<number>(0)
 
-    function getCurTranslate() {
-        if (!moveableRef.current) return '0'
-
-        const transform = getComputedStyle(moveableRef.current).transform;
-        const curTranslate = transform.match(/matrix\((.+)\)/)?.[1]?.split(', ')[4] as string;
-        return curTranslate
-    }
 
     const translateAnimation = useSpring({
         transform: transform,
-        config: { duration: duration},
+        config: { duration: transitionState != 'none' ? localDuration : duration},
+        pause: paused,
+        reset: false
     })
+
     useEffect(() => {
         if(movementState==='right') {
-            console.log(maxTranslate)
-            console.log("here:", duration)
+            setPaused(false)
             setTransform(`translateX(-${maxTranslate}px)`);
         } else if (movementState==='left') {
+            setPaused(false)
             setTransform(`translateX(0px)`);
-            console.log("here:", duration)
         } else {
-            const curTranslate = getCurTranslate()
-            console.log(curTranslate)
-
-            setTransform(`translateX(${curTranslate}px)`);
-            // setMovementProgress(parseFloat(curX) / maxX)
+            setPaused(true)
+            // const curTranslate = getCurTranslate()
+            // setTransform(`translateX(${curTranslate}px)`);
         }
     }, [movementState]);
 
+
     useEffect(() => {
-        if (!maxTranslate) return
-
-        if(transitionState==='next') {
-            if(curSlide === slideNum) { //transition in from left
-                setTransform(`translateX(${0}px)`)
-            } else { //transition out to right
-                setTransform(`translateX(${-maxTranslate}px)`)
-            }
-        } else if(transitionState==='prev') {
-            if(curSlide=== slideNum) { //transition in from right
-                setTransform(`translateX(${0}px)`)
-                //needs work - must start in translated phase
-            } else {//transition out to left
-                //do nothing
-            }
-
+        // on transition in from right
+        if(transitionState==='prev' && curSlide === slideNum) {
+            setPaused(false)
+            setLocalDuration(0)
+            setTransform(`translateX(${-maxTranslate}px)`)
         }
-    },[maxTranslate, transitionState])
+
+        // on transition out to right
+        if (transitionState==='next' && curSlide != slideNum) {
+            // for manual control buttons:
+            // slide over completely, then transform out
+            setPaused(false)
+            setLocalDuration(500)
+            setTransform(`translateX(-${maxTranslate}px)`);
+        }
+
+        // on transition out to left
+        if (transitionState==='prev' && curSlide != slideNum) {
+            setPaused(false)
+            setLocalDuration(500)
+            setTransform(`translateX(0px)`);
+        }
+
+    }, [transitionState])
+
+
     const moveableRef = useRef(null)
     return (
         <div className='w-full h-full absolute'>
-        <animated.div ref={moveableRef} style={maxTranslate && maxTranslate > 0 ? translateAnimation : {}}>
-
+        <animated.div
+            ref={moveableRef}
+            style={{
+                height: '100%',
+                ...(maxTranslate && maxTranslate > 0 ? translateAnimation : {})
+            }}
+        >
                 {children}
         </animated.div>
         </div>

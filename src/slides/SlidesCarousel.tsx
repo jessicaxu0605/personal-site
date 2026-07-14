@@ -26,16 +26,16 @@ export default function SlidesCarousel({slides}: TSlideCarouselProps) {
 
 
     const nextSlideTransition = {
-        from: isInitialRender ? {} : { transform: 'translateX(100%)' },
-        leave: { transform: 'translateX(-100%)' },
-        enter: { transform: 'translateX(0%)' },
+        from: isInitialRender ? {} : { transform: 'translateX(105%)', opacity: '0%' },
+        leave: { transform: 'translateX(-105%)', opacity: '0%' },
+        enter: { transform: 'translateX(0%)', opacity: '100%' },
         config: { duration: transitionDurationMs },
     }
 
     const prevSlideTransition = {
-        from: isInitialRender ? {} : { transform: 'translateX(-100%)' },
-        leave: { transform: 'translateX(100%)' },
-        enter: { transform: 'translateX(0%)' },
+        from: isInitialRender ? {} : { transform: 'translateX(-105%)', opacity: '0%' },
+        leave: { transform: 'translateX(105%)', opacity: '0%' },
+        enter: { transform: 'translateX(0%)', opacity: '100%' },
         config: { duration: transitionDurationMs },
     }
 

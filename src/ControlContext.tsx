@@ -1,38 +1,53 @@
-import {createContext, PropsWithChildren, useEffect, useRef, useState} from "react"
+import {createContext, PropsWithChildren, useEffect, useState} from "react"
 
 type TControlContext = {
     numSlides: number,
     setNumSlides: (value: number) => void,
     curSlide: number,
     // prevSlide: number,
-    toNextSlide: () => void,
-    toPrevSlide: () => void,
+    transition: (direction: 'next' | 'prev') => void,
+    // toNextSlide: () => void,
+    // toPrevSlide: () => void,
     direction: "next" | "prev",
     transitionDurationMs: number,
     transitionState: 'next' | 'prev' | 'none',
     transitioning: boolean
-
     movementProgress: number,
     setMovementProgress: (value: number) => void,
     duration: number,
+    setTotalDuration: (value: number) => void,
     movementState: 'left'|'right'|'none',
+    shadow: 'drop-shadow-lg' | '',
+    jumpContext: TJumpContext
+}
+
+type TJumpContext = {
+    isJumping: boolean
+    setIsJumping: (value:  boolean) => void,
 }
 
 export const controlContext:React.Context<TControlContext> = createContext<TControlContext>({
     numSlides: 0,
-    setNumSlides: (value: number) => {},
+    setNumSlides: () => {},
     curSlide: -1,
-    prevSlide: -1,
-    toNextSlide: () => {},
-    toPrevSlide: () => {},
+    // prevSlide: -1,
+    transition: () => {},
+    // toNextSlide: () => {},
+    // toPrevSlide: () => {},
     direction: "next",
     transitionDurationMs: 1000,
     movementProgress: 0,
-    setMovementProgress: (value: number) => {},
+    setMovementProgress: () => {},
     duration: 0,
+    setTotalDuration: () => {},
     movementState: 'none',
     transitionState: 'none',
     transitioning: false,
+    shadow: '',
+    jumpContext: {
+        isJumping: false,
+        setIsJumping: () => {},
+    }
 })
 
 export function ControlContextProvider({ children }: PropsWithChildren) {
@@ -40,16 +55,18 @@ export function ControlContextProvider({ children }: PropsWithChildren) {
     const transitionDurationMs = 1000
     const [numSlides, setNumSlides] = useState<number>(0)
     const [curSlide, setCurSlide] = useState<number>(0)
-    const [prevSlide, setPrevSlide] = useState<number>(0)
+    const [, setPrevSlide] = useState<number>(0)
     const [direction, setDirection] = useState<"next" | "prev">("next")
     const [transitionState, setTransitionState] = useState<"next" | "prev" | 'none'>('none')
     const [transitioning, setTransitioning] = useState<boolean>(false)
 
-    const totalDuration = 3000
+    const [totalDuration, setTotalDuration] = useState<number>(3000)
     const [movementProgress, setMovementProgress] = useState<number>(buffer)
     const [movementState, setMovementState] = useState<'left'|'right'|'none'>('none')
     const [duration, setDuration] = useState<number>(0)
 
+
+    const [isJumping, setIsJumping] = useState<boolean>(false)
 
     const handleKeyDown = (event: KeyboardEvent) => {
         if(transitioning) {
@@ -68,6 +85,11 @@ export function ControlContextProvider({ children }: PropsWithChildren) {
                 event.preventDefault();
                 setDuration(totalDuration * (movementProgress))
                 setMovementState('left')
+                break;
+            case "arrowup":
+            case "w":
+                event.preventDefault();
+                setIsJumping(true)
                 break;
             default:
                 break;
@@ -153,16 +175,20 @@ export function ControlContextProvider({ children }: PropsWithChildren) {
                 setNumSlides,
                 curSlide,
                 // prevSlide,
-                toNextSlide,
-                toPrevSlide,
+                // toNextSlide,
+                // toPrevSlide,
+                transition,
                 direction,
                 transitionDurationMs,
                 movementProgress,
                 setMovementProgress,
                 duration,
+                setTotalDuration,
                 movementState,
                 transitionState,
                 transitioning,
+                shadow: movementState==='none' && transitionState ==='none' ? 'drop-shadow-lg' : '',
+                jumpContext: {isJumping, setIsJumping},
             }}
         >
             {children}

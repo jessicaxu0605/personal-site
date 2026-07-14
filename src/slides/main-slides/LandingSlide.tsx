@@ -1,14 +1,18 @@
 import {FaCaretDown, FaCaretLeft, FaCaretRight, FaCaretUp} from "react-icons/fa6";
 import {animated, useSpring, useSprings} from "@react-spring/web";
-import {PropsWithChildren, useEffect, useState} from "react";
+import {PropsWithChildren, useContext, useEffect, useState} from "react";
 import {colorScheme} from "../../theme/colorScheme.js.ts";
 import SlideContainer from "./SlideContainer.tsx";
-import {CloudBackground} from "../BackgroundSlides.tsx";
 import {TSlideNumProp} from "../SlidesCarousel.tsx";
+import cloud2 from "../../assets/cloud2.svg";
+import cloud1 from "../../assets/cloud1.svg";
+import cloud4 from "../../assets/cloud4.svg";
+import cloud5 from "../../assets/cloud5.svg";
+import {controlContext} from "../../ControlContext.tsx";
 
 
 function Key({children}: PropsWithChildren) {
-    const [startAnimation, setStartAnimation] = useState(false);
+    const [, setStartAnimation] = useState(false);
 
     useEffect(() => {
         //MUST KEEP THIS: forces state update immediately after mount, which starts up animation
@@ -17,16 +21,17 @@ function Key({children}: PropsWithChildren) {
     }, []);
 
     const pulse = useSpring({
-        from: { scale: 1,},
-        to: { scale: 1.1,},
-        loop: { reverse: true },
-        config: { duration: 500 },
+        from: {scale: 1,},
+        to: {scale: 1.1,},
+        loop: {reverse: true},
+        config: {duration: 500},
         immediate: false,
     });
 
     return (
         <animated.div style={pulse}>
-            <div className='rounded-md w-10 h-10 flex justify-center items-center m-1' style={{backgroundColor: colorScheme.textPrimary}}>
+            <div className='rounded-md w-10 h-10 flex justify-center items-center m-1'
+                 style={{backgroundColor: colorScheme.textPrimary}}>
                 {children}
             </div>
         </animated.div>
@@ -39,35 +44,36 @@ function BlankSpacer() {
     )
 }
 
-function WASD () {
-    return(
+function WASD() {
+    return (
 
-    <div>
+        <div>
 
-        <div className='flex flex-row justify-center items-center'>
-            <BlankSpacer/>
-            <Key>
-                <h3 className='font-mono font-bold text-xl'
-                    style={{color: colorScheme.backgroundDark}}>a</h3>
-            </Key>
-            <BlankSpacer/>
+            <div className='flex flex-row justify-center items-center'>
+                <BlankSpacer/>
+                <Key>
+                    <h3 className='font-mono font-bold text-xl'
+                        style={{color: colorScheme.backgroundDark}}>a</h3>
+                </Key>
+                <BlankSpacer/>
+            </div>
+            <div className='flex flex-row justify-center items-center'>
+                <Key>
+                    <h3 className='font-mono font-bold text-xl'
+                        style={{color: colorScheme.backgroundDark}}>w</h3>
+                </Key>
+                <Key>
+                    <h3 className='font-mono font-bold text-xl'
+                        style={{color: colorScheme.backgroundDark}}>s</h3>
+                </Key>
+                <Key>
+                    <h3 className='font-mono font-bold text-xl'
+                        style={{color: colorScheme.backgroundDark}}>d</h3>
+                </Key>
+            </div>
         </div>
-        <div className='flex flex-row justify-center items-center'>
-            <Key>
-                <h3 className='font-mono font-bold text-xl'
-                    style={{color: colorScheme.backgroundDark}}>w</h3>
-            </Key>
-            <Key>
-                <h3 className='font-mono font-bold text-xl'
-                    style={{color: colorScheme.backgroundDark}}>s</h3>
-            </Key>
-            <Key>
-                <h3 className='font-mono font-bold text-xl'
-                    style={{color: colorScheme.backgroundDark}}>d</h3>
-            </Key>
-        </div>
-    </div>
-)}
+    )
+}
 
 const Arrows = () => (
     <div>
@@ -95,13 +101,15 @@ const Arrows = () => (
 
 export default function LandingSlide({slideNum}: TSlideNumProp) {
     const [width, setWidth] = useState<null | number>(100);
+    const {transitionState, movementState} = useContext(controlContext)
 
     useEffect(() => {
         setWidth(window.innerWidth)
 
-        function onResize () {
+        function onResize() {
             setWidth(window.innerWidth)
         }
+
         window.addEventListener('resize', onResize);
 
         return () => window.removeEventListener('resize', onResize);
@@ -112,12 +120,30 @@ export default function LandingSlide({slideNum}: TSlideNumProp) {
             jsx: (
                 <h3 className='font-subheading text-2xl pb-4' style={{color: colorScheme.textPrimary,}}>
                     Hi, my name is
-                </h3>),
-            delay: 0
+                </h3>
+            ),
+            delay: 1000
         },
         {
             jsx: <h1 className='font-header text-8xl' style={{color: colorScheme.textPrimary}}>Jessica Xu</h1>,
-            delay: 500
+            delay: 1500
+        },
+        {
+            jsx: (
+                <div className='flex flex-row justify-center items-center pt-4'>
+                    <a className={` m-2 px-2 p-1 hover:font-bold hover:text-textPrimary font-mono text-sm text-textPrimary p-0 mt-1 mb-4 bg-white rounded-none ${transitionState === 'none' && movementState==='none' ? "drop-shadow-lg" : ""}`}
+                       href='Resume.pdf?v=20260713'>
+                        Resume
+                    </a>
+                    <a className={`m-2 px-2 p-1 hover:font-bold hover:text-textPrimary font-mono text-sm text-textPrimary p-0 mt-1 mb-4 bg-white rounded-none ${transitionState === 'none' && movementState==='none' ? "drop-shadow-lg" : ""}`}
+                        href='https://www.linkedin.com/in/jessica-xu0605'>
+                        Linkedin
+                    </a>
+                    <a className={`m-2 px-2 p-1 hover:font-bold hover:text-textPrimary font-mono text-sm text-textPrimary p-0 mt-1 mb-4 bg-white rounded-none ${transitionState === 'none' && movementState==='none' ? "drop-shadow-lg" : ""}`}
+                        href='https://github.com/jessicaxu0605'>Github</a>
+                </div>
+            ),
+            delay: 2000
         },
         {
             jsx: (
@@ -128,7 +154,7 @@ export default function LandingSlide({slideNum}: TSlideNumProp) {
                     <Arrows/>
                 </div>
             ),
-            delay: 2000
+            delay: 2500
         }
     ]
     const slideIn = useSprings(
@@ -143,17 +169,56 @@ export default function LandingSlide({slideNum}: TSlideNumProp) {
 
 
     return (
-        <SlideContainer width={width} slideNum={slideNum}>
-            <>
-                <div className='absolute w-full h-full'><CloudBackground width={width}/></div>
-                <div>
+        <>
+            <div className='absolute w-full h-full'>
+                <SlideContainer width={"103vw"} slideNum={slideNum}>
+                    <>
+                        {width && width > 1200 &&
+                            <div
+                                className='absolute overflow-visible'
+                                style={{width: '110vh', right: "-12vw", top: "35vh"}}
+                            >
+                                <img src={cloud4}/>
+                            </div>
+                        }
+                        <div
+                            className='absolute overflow-visible'
+                            style={{width: '130vh', left: "-10vw", top: "5vh"}}
+                        >
+                            <img src={cloud1}/>
+                        </div>
+                    </>
+                </SlideContainer>
+            </div>
+            <div>
+                <SlideContainer width={"110vw"} slideNum={slideNum}>
+                    <>
+                        {width && width > 1350 &&
+                            <div
+                                className='absolute overflow-visible -z-30'
+                                style={{width: '85vh', left: "20vw", top: "12vh"}}
+                            >
+                                <img src={cloud2}/>
+                            </div>}
+                        <div
+                            className='absolute overflow-visible'
+                            style={{width: '90vh', right: width && width > 1200 ? "15vw" : "-20vw", top: "58vh"}}
+                        >
+                            <img src={cloud5}/>
+                        </div>
+
+                    </>
+                </SlideContainer>
+            </div>
+            <div>
+                <div className='w-full h-full pt-32 pb-64'>
                     {slideIn.map((animation, i) => (
                         <animated.div style={animation} key={i}>
                             {components[i].jsx}
                         </animated.div>
                     ))}
                 </div>
-            </>
-        </SlideContainer>
+            </div>
+        </>
     )
 }

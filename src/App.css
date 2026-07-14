@@ -20,6 +20,10 @@
   font-family: "Overpass Mono", monospace;
 }
 
+.font-roadsign {
+  font-family: "Roboto Condensed", sans-serif;
+}
+
 .logo {
   height: 6em;
   padding: 1.5em;
@@ -40,4 +44,21 @@
 
 .read-the-docs {
   color: #888;
+}
+
+
+.infiniteScroll {
+  display: flex;
+  animation: swipe var(--speed) linear infinite backwards;
+}
+
+
+@keyframes swipe {
+  0% {
+    transform: translate(0);
+  }
+
+  100% {
+    transform: translate(-100%);
+  }
 }

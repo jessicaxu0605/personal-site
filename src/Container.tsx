@@ -1,7 +1,6 @@
 import Character from "./Character";
 import {useEffect, useRef, useState} from "react";
 import {colorScheme} from "./theme/colorScheme.js.ts";
-
 const Container = () => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [containerWidth, setContainerWidth]= useState<null | number>(null);
@@ -28,7 +27,8 @@ const Container = () => {
             >
                 {containerWidth && <Character maxX={containerWidth - spriteWidth}/>}
             </div>
-            <div className="fixed bottom-0 h-16 w-full" style={{backgroundColor: colorScheme.ground}}/>
+            <div className="fixed bottom-0 h-16 w-full" style={{ backgroundColor: colorScheme.ground}}/>
+            {/*backgroundImage: `url(${wattendanceScreenshot})`, backgroundPositionY:'60%',*/}
         </div>
     )
 }

@@ -1,13 +1,10 @@
 import './App.css'
 import Container from './Container'
 import {colorScheme} from "./theme/colorScheme.js.ts";
-import BackgroundSlides from "./slides/BackgroundSlides.tsx";
 import MainSlides from "./slides/main-slides/MainSlides.tsx";
 import {ControlContextProvider} from "./ControlContext.tsx";
 import Noise from "./Noise.tsx";
-import {useEffect, useState} from "react";
 import {NextButton, PrevButton} from "./slides/ManualSlideControls.tsx";
-import {FaCaretRight} from "react-icons/fa6";
 
 function App() {
 
